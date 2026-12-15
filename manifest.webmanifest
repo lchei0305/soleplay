@@ -1,0 +1,1 @@
+{"background_color": "#000000", "display": "standalone", "icons": [{"purpose": "any", "sizes": "1024x1024", "src": "icon.png", "type": "image/png"}, {"purpose": "any", "sizes": "1024x1024", "src": "icon.svg", "type": "image/svg+xml"}], "name": "SolePlay", "short_name": "SolePlay", "start_url": ".", "theme_color": "#000000"}
