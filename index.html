@@ -13,7 +13,7 @@ header img{width:42px;height:42px;border-radius:10px}header b{font-size:24px}hea
 .btn2{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:10px 16px}
 h2{font-size:18px;margin:20px 16px 10px}.row{display:flex;gap:10px;overflow-x:auto;padding:0 16px 6px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
 .card{flex:0 0 148px;cursor:pointer}.cover{height:96px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px;border:1px solid #2c2c2c;position:relative;overflow:hidden}
-.cover i{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.75);font-style:normal;font-size:11px;padding:2px 6px;border-radius:6px}
+.cover i{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.75);font-style:normal;font-size:11px;padding:2px 6px;border-radius:6px;z-index:2}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero{position:relative;overflow:hidden}.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.88))}.hero>*{position:relative;z-index:1}#detail .stage img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card p{font-size:13px;margin:7px 2px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card small{color:#999}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:0 16px}.grid .card{flex:none}
 nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,.95);display:flex;border-top:1px solid #222;z-index:6}
@@ -33,7 +33,7 @@ input,select{width:100%;background:#161616;color:#fff;border:1px solid #333;bord
 let V=[],favs=new Set(JSON.parse(localStorage.getItem('soleplay-favs')||'[]')),view='home';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hues=[345,20,265,200,160,40];
-function cover(v){let h=hues[v[0]%hues.length];return `<div class="cover" style="background:linear-gradient(135deg,hsl(${h},55%,22%),#0a0a0a)"><span>∞</span><i>${esc(v[6])}</i></div>`}
+function cover(v){let h=hues[v[0]%hues.length];let img=v[13]?`<img src="${esc(v[13])}" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'';return `<div class="cover" style="background:linear-gradient(135deg,hsl(${h},55%,22%),#0a0a0a)"><span>∞</span>${img}<i>${esc(v[6])}</i></div>`}
 function card(v){return `<article class="card" onclick="openDetail(${v[0]})">${cover(v)}<p>${esc(v[1])}</p><small>${esc(v[2])} · ${esc(v[3])}${v[11]?' · 短預覽・全片付費':''}</small></article>`}
 function row(t,list){return list.length?`<h2>${t}</h2><div class="row">${list.slice(0,30).map(card).join('')}</div>`:''}
 function isShort(v){return v[5]>0&&v[5]<180||!!v[11]}
@@ -41,8 +41,8 @@ function render(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  let el=$('#view');
  if(view==='home'){
-  let hero=V.find(v=>v[9]==='available')||V[0];
-  el.innerHTML=`<section class="hero"><span class="tag">推介</span><h1>${esc(hero[1])}</h1><p class="note">${esc(hero[2])} · ${esc(hero[6])}</p><div><button class="btn" onclick="openDetail(${hero[0]})">▶ 詳情／預覽</button></div></section>`
+  let hero=V.find(v=>v[9]==='available'&&v[13])||V.find(v=>v[13])||V[0];
+  el.innerHTML=`<section class="hero">${hero[13]?`<img class="bg" src="${esc(hero[13])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><div class="shade"></div>`:''}<span class="tag">推介</span><h1>${esc(hero[1])}</h1><p class="note">${esc(hero[2])} · ${esc(hero[6])}</p><div><button class="btn" onclick="openDetail(${hero[0]})">▶ 詳情／預覽</button></div></section>`
   +row('最新加入',V)+row('短片專區（3分鐘內）',V.filter(isShort))+row('Tickling Feet',V.filter(v=>v[4].includes('Tickling Feet')))
   +row('Tickle Feet',V.filter(v=>v[4].includes('Tickle Feet')))+row('Tickle Audition',V.filter(v=>v[4].includes('Tickle Audition')))
   +row('Tickle Interview',V.filter(v=>v[4].includes('Tickle Interview')))+row('Tickle Orgasm',V.filter(v=>v[4].includes('Tickle Orgasm')))
@@ -71,7 +71,7 @@ let timer=null;
 function openDetail(id){let v=V.find(x=>x[0]===id);if(!v)return;let d=$('#detail');d.style.display='block';
  let canPreview=v[8]==='VKVideo'&&v[9]==='available'&&/^-?\d+_\d+$/.test(v[10]);
  d.innerHTML=`<button class="btn2 x" onclick="closeDetail()">✕ 關閉</button><h2 style="margin:8px 0 14px">SolePlay</h2>
- <div class="stage" id="stage">${cover(v)}<button class="btn" style="position:absolute" onclick="location.href='${esc(v[7])}'">▶ 播放</button></div>
+ <div class="stage" id="stage">${v[13]?`<img class="poster" src="${esc(v[13])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:cover(v)}<button class="btn" style="position:absolute;z-index:2" onclick="location.href='${esc(v[7])}'">▶ 播放</button></div>
  <h1 style="font-size:21px">${esc(v[1])}</h1><p class="note">${esc(v[2])} · ${esc(v[3])}（推測） · ${esc(v[6])} · ${esc(v[8])}${v[11]?' · 短預覽・全片付費':''}<br>${v[4].map(esc).join(' / ')}</p>
  <p><button class="btn" onclick="location.href='${esc(v[7])}'">▶ 去來源站睇</button> <button class="btn2" onclick="toggleFav(${v[0]})">${favs.has(v[0])?'♥ 已收藏':'♡ 收藏'}</button></p>
  <p class="note">${canPreview?'15 秒靜音預覽載入中，播完自動停返封面。':'此片無預覽，撳播放去來源站睇。'}<br>只收公開免費／官方免費預覽；年齡／同意未核實，18+。</p>`;
