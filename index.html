@@ -43,7 +43,7 @@ function render(keep){
  if(view==='home'){
   let hero=V.find(v=>v[9]==='available'&&v[13])||V.find(v=>v[13])||V[0];
   el.innerHTML=`<section class="hero">${hero[13]?`<img class="bg" src="${esc(hero[13])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><div class="shade"></div>`:''}<span class="tag">推介</span><h1>${esc(hero[1])}</h1><p class="note">${esc(hero[2])} · ${esc(hero[6])}</p><div><button class="btn" onclick="openDetail(${hero[0]})">▶ 詳情／預覽</button></div></section>`
-  +row('最新加入',V)+row('短片專區（3分鐘內）',V.filter(isShort))+row('Tickling Feet',V.filter(v=>v[4].includes('Tickling Feet')))
+  +row('最新加入',V)+row('Gıdıklama（要 subscribe）',V.filter(v=>v[14]==='subscription_required'))+row('短片專區（3分鐘內）',V.filter(isShort))+row('Tickling Feet',V.filter(v=>v[4].includes('Tickling Feet')))
   +row('Tickle Feet',V.filter(v=>v[4].includes('Tickle Feet')))+row('Tickle Audition',V.filter(v=>v[4].includes('Tickle Audition')))
   +row('Tickle Interview',V.filter(v=>v[4].includes('Tickle Interview')))+row('Tickle Orgasm',V.filter(v=>v[4].includes('Tickle Orgasm')))
   +row('中國',V.filter(v=>v[3]==='中國'))+row('日本',V.filter(v=>v[3]==='日本'))+row('歐美',V.filter(v=>v[3]==='歐美'))
@@ -51,7 +51,7 @@ function render(keep){
  }else if(view==='search'){
   el.innerHTML=`<div class="pad"><h2 style="margin-left:0">搜尋</h2><input id="q" value="${keep&&saved?esc(saved.q||''):''}" placeholder="片名、創作者、分類…" oninput="doSearch()"><div id="res" style="margin-top:16px"></div></div>`;doSearch();
  }else if(view==='cats'){
-  let creators=[...new Set(V.map(v=>v[2]).filter(Boolean))].sort();
+  let creators=['Gıdıklama - Tickle',...[...new Set(V.map(v=>v[2]).filter(Boolean))].filter(c=>c!=='Gıdıklama - Tickle').sort()];
   el.innerHTML=`<div class="pad"><h2 style="margin-left:0">分類</h2><div class="filters">
   <select id="f-topic" onchange="doFilter()"><option value="">全部主題</option>${['Tickle','Tickling','Tickling Feet','Tickle Feet','Tickle Audition','Tickle Interview','Tickle Orgasm'].map(t=>`<option>${t}</option>`).join('')}<option value="__short">短片（3分鐘內）</option><option value="__sub">要 subscribe</option></select>
   <select id="f-region" onchange="doFilter()"><option value="">全部地區</option>${['歐美','日本','中國','其他','未分類'].map(t=>`<option>${t}</option>`).join('')}</select>
@@ -62,10 +62,10 @@ function render(keep){
  }
  if(!keep)window.scrollTo(0,0);
 }
-function doSearch(){let q=($('#q').value||'').toLowerCase();let list=q?V.filter(v=>(v[1]+v[2]+v[3]+v[4].join(' ')+(v[14]==='subscription_required'?' 要 subscribe 訂閱 登入':'')).toLowerCase().includes(q)):V.slice(0,60);
+function doSearch(){let q=($('#q').value||'').toLowerCase();let list=q?V.filter(v=>(v[1]+v[2]+v[3]+v[4].join(' ')+(v[14]==='subscription_required'?' 要 subscribe 訂閱 登入 Gıdıklama Gidiklma':'')).toLowerCase().includes(q)):V.slice(0,60);
  $('#res').innerHTML=`<p class="note">${list.length} 條</p><div class="grid">${list.slice(0,120).map(card).join('')}</div>`}
 function doFilter(){let t=$('#f-topic').value,r=$('#f-region').value,c=$('#f-creator').value;
- let list=V.filter(v=>(!t||(t==='__short'?isShort(v):t==='__sub'?v[14]==='subscription_required':v[4].includes(t)))&&(!r||v[3]===r)&&(!c||v[2]===c));
+ let list=V.filter(v=>(!t||(t==='__short'?isShort(v):t==='__sub'?v[14]==='subscription_required':v[4].includes(t)))&&(!r||v[3]===r)&&(!c||(c==='Gıdıklama - Tickle'?v[14]==='subscription_required':v[2]===c)));
  $('#res').innerHTML=`<p class="note">${list.length} 條</p><div class="grid">${list.slice(0,120).map(card).join('')}</div>`}
 let timer=null;
 function snapshot(){saved={view,scroll:window.scrollY,q:$('#q')?$('#q').value:'',topic:$('#f-topic')?$('#f-topic').value:'',region:$('#f-region')?$('#f-region').value:'',creator:$('#f-creator')?$('#f-creator').value:''}}
