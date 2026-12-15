@@ -22,7 +22,7 @@ input,select{width:100%;background:#161616;color:#fff;border:1px solid #333;bord
 .pad{padding:0 16px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 #detail{position:fixed;inset:0;background:#000;z-index:20;overflow:auto;display:none;padding:16px}
 #detail .stage{aspect-ratio:16/9;background:#111;border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-#detail iframe{width:100%;height:100%;border:0}.x{float:right}.note{color:#aaa;font-size:13px;line-height:1.6}.tag{background:#7a1226;border-radius:6px;padding:2px 7px;font-size:12px}
+#detail iframe{width:100%;height:100%;border:0}.x{float:right}.note{color:#aaa;font-size:13px;line-height:1.6}.tag{background:#7a1226;border-radius:6px;padding:2px 7px;font-size:12px}.subbadge{position:absolute;left:6px;top:6px;z-index:3;background:#b8860b;color:#000;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}.subtag{background:#b8860b;color:#000;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}
 </style></head><body>
 <div id="splash"><img src="icon.svg" alt=""><b>SolePlay</b></div>
 <header><img src="icon.svg" alt=""><b>SolePlay</b><span id="count"></span></header>
@@ -33,8 +33,8 @@ input,select{width:100%;background:#161616;color:#fff;border:1px solid #333;bord
 let V=[],favs=new Set(JSON.parse(localStorage.getItem('soleplay-favs')||'[]')),view='home';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hues=[345,20,265,200,160,40];
-function cover(v){let h=hues[v[0]%hues.length];let img=v[13]?`<img src="${esc(v[13])}" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'';return `<div class="cover" style="background:linear-gradient(135deg,hsl(${h},55%,22%),#0a0a0a)"><span>∞</span>${img}<i>${esc(v[6])}</i></div>`}
-function card(v){return `<article class="card" onclick="openDetail(${v[0]})">${cover(v)}<p>${esc(v[1])}</p><small>${esc(v[2])} · ${esc(v[3])}${v[11]?' · 短預覽・全片付費':''}</small></article>`}
+function cover(v){let h=hues[v[0]%hues.length];let img=v[13]?`<img src="${esc(v[13])}" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'';return `<div class="cover" style="background:linear-gradient(135deg,hsl(${h},55%,22%),#0a0a0a)"><span>∞</span>${img}${v[14]==='subscription_required'?'<span class="subbadge">要 subscribe</span>':''}<i>${esc(v[6])}</i></div>`}
+function card(v){return `<article class="card" onclick="openDetail(${v[0]})">${cover(v)}<p>${esc(v[1])}</p><small>${esc(v[2])} · ${esc(v[3])}${v[11]?' · 短預覽・全片付費':''}${v[14]==='subscription_required'?' · 要 subscribe／登入':''}</small></article>`}
 function row(t,list){return list.length?`<h2>${t}</h2><div class="row">${list.slice(0,30).map(card).join('')}</div>`:''}
 function isShort(v){return v[5]>0&&v[5]<180||!!v[11]}
 function render(){
@@ -47,13 +47,13 @@ function render(){
   +row('Tickle Feet',V.filter(v=>v[4].includes('Tickle Feet')))+row('Tickle Audition',V.filter(v=>v[4].includes('Tickle Audition')))
   +row('Tickle Interview',V.filter(v=>v[4].includes('Tickle Interview')))+row('Tickle Orgasm',V.filter(v=>v[4].includes('Tickle Orgasm')))
   +row('中國',V.filter(v=>v[3]==='中國'))+row('日本',V.filter(v=>v[3]==='日本'))+row('歐美',V.filter(v=>v[3]==='歐美'))
-  +`<p class="note pad">只收公開免費／官方免費預覽；播放跳去來源站。年齡／同意未核實，18+ 內容請自行判斷。地區由標題／語言推測。</p>`;
+  +`<p class="note pad">公開免費／官方免費預覽為主；標明「要 subscribe」嘅片要訂閱／登入先睇到。播放跳去來源站。年齡／同意未核實，18+ 內容請自行判斷。地區由標題／語言推測。</p>`;
  }else if(view==='search'){
   el.innerHTML=`<div class="pad"><h2 style="margin-left:0">搜尋</h2><input id="q" placeholder="片名、創作者、分類…" oninput="doSearch()"><div id="res" style="margin-top:16px"></div></div>`;doSearch();
  }else if(view==='cats'){
   let creators=[...new Set(V.map(v=>v[2]).filter(Boolean))].sort();
   el.innerHTML=`<div class="pad"><h2 style="margin-left:0">分類</h2><div class="filters">
-  <select id="f-topic" onchange="doFilter()"><option value="">全部主題</option>${['Tickle','Tickling','Tickling Feet','Tickle Feet','Tickle Audition','Tickle Interview','Tickle Orgasm'].map(t=>`<option>${t}</option>`).join('')}<option value="__short">短片（3分鐘內）</option></select>
+  <select id="f-topic" onchange="doFilter()"><option value="">全部主題</option>${['Tickle','Tickling','Tickling Feet','Tickle Feet','Tickle Audition','Tickle Interview','Tickle Orgasm'].map(t=>`<option>${t}</option>`).join('')}<option value="__short">短片（3分鐘內）</option><option value="__sub">要 subscribe</option></select>
   <select id="f-region" onchange="doFilter()"><option value="">全部地區</option>${['歐美','日本','中國','其他','未分類'].map(t=>`<option>${t}</option>`).join('')}</select>
   <select id="f-creator" onchange="doFilter()" style="grid-column:1/-1"><option value="">全部創作者</option>${creators.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div id="res"></div></div>`;doFilter();
  }else{
@@ -62,19 +62,19 @@ function render(){
  }
  window.scrollTo(0,0);
 }
-function doSearch(){let q=($('#q').value||'').toLowerCase();let list=q?V.filter(v=>(v[1]+v[2]+v[3]+v[4].join(' ')).toLowerCase().includes(q)):V.slice(0,60);
+function doSearch(){let q=($('#q').value||'').toLowerCase();let list=q?V.filter(v=>(v[1]+v[2]+v[3]+v[4].join(' ')+(v[14]==='subscription_required'?' 要 subscribe 訂閱 登入':'')).toLowerCase().includes(q)):V.slice(0,60);
  $('#res').innerHTML=`<p class="note">${list.length} 條</p><div class="grid">${list.slice(0,120).map(card).join('')}</div>`}
 function doFilter(){let t=$('#f-topic').value,r=$('#f-region').value,c=$('#f-creator').value;
- let list=V.filter(v=>(!t||(t==='__short'?isShort(v):v[4].includes(t)))&&(!r||v[3]===r)&&(!c||v[2]===c));
+ let list=V.filter(v=>(!t||(t==='__short'?isShort(v):t==='__sub'?v[14]==='subscription_required':v[4].includes(t)))&&(!r||v[3]===r)&&(!c||v[2]===c));
  $('#res').innerHTML=`<p class="note">${list.length} 條</p><div class="grid">${list.slice(0,120).map(card).join('')}</div>`}
 let timer=null;
 function openDetail(id){let v=V.find(x=>x[0]===id);if(!v)return;let d=$('#detail');d.style.display='block';
  let canPreview=v[8]==='VKVideo'&&v[9]==='available'&&/^-?\d+_\d+$/.test(v[10]);
  d.innerHTML=`<button class="btn2 x" onclick="closeDetail()">✕ 關閉</button><h2 style="margin:8px 0 14px">SolePlay</h2>
  <div class="stage" id="stage">${v[13]?`<img class="poster" src="${esc(v[13])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:cover(v)}<button class="btn" style="position:absolute;z-index:2" onclick="location.href='${esc(v[7])}'">▶ 播放</button></div>
- <h1 style="font-size:21px">${esc(v[1])}</h1><p class="note">${esc(v[2])} · ${esc(v[3])}（推測） · ${esc(v[6])} · ${esc(v[8])}${v[11]?' · 短預覽・全片付費':''}<br>${v[4].map(esc).join(' / ')}</p>
+ <h1 style="font-size:21px">${esc(v[1])}</h1><p class="note">${esc(v[2])} · ${esc(v[3])}（推測） · ${esc(v[6])} · ${esc(v[8])}${v[11]?' · 短預覽・全片付費':''}${v[14]==='subscription_required'?' · <span class="subtag">要 subscribe／登入</span>':''}<br>${v[4].map(esc).join(' / ')}</p>
  <p><button class="btn" onclick="location.href='${esc(v[7])}'">▶ 去來源站睇</button> <button class="btn2" onclick="toggleFav(${v[0]})">${favs.has(v[0])?'♥ 已收藏':'♡ 收藏'}</button></p>
- <p class="note">${canPreview?'15 秒靜音預覽載入中，播完自動停返封面。':'此片無預覽，撳播放去來源站睇。'}<br>只收公開免費／官方免費預覽；年齡／同意未核實，18+。</p>`;
+ <p class="note">${canPreview?'15 秒靜音預覽載入中，播完自動停返封面。':'此片無預覽，撳播放去來源站睇。'}<br>${v[14]==='subscription_required'?'呢條片要 subscribe／登入先睇到，撳播放去 VK 嗰邊會要求登入／訂閱，本平台唔會繞過。':'公開免費／官方免費預覽。'}年齡／同意未核實，18+。</p>`;
  if(canPreview){let[oid,vid]=v[10].split('_');let start=Math.floor((v[5]||60)*.2);
   let f=document.createElement('iframe');f.allow='autoplay; encrypted-media';f.style.opacity='0';
   f.src=`https://vk.com/video_ext.php?oid=${oid}&id=${vid}&hd=2&autoplay=1&mute=1&t=${start}&js_api=1`;
