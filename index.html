@@ -19,13 +19,13 @@ h2{font-size:18px;margin:20px 16px 10px}.row{display:flex;gap:10px;overflow-x:au
 nav{position:fixed;bottom:0;left:0;right:0;background:#0a0a0a;display:flex;border-top:1px solid #222;z-index:6}
 nav button{flex:1;background:none;border:0;color:#aaa;padding:12px 0 calc(12px + env(safe-area-inset-bottom));font-size:13px}nav button.on{color:#fff;font-weight:700}
 input,select{width:100%;max-width:100%;min-width:0;background:#161616;color:#fff;border:1px solid #333;border-radius:12px;padding:12px;font-size:16px}
-.pad{padding:0 16px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pad{padding:0 16px}.searchbar{position:relative;margin:4px 0 2px}.searchbar .mag{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none}.searchbar input{padding:14px 44px 14px 44px;border-radius:999px;background:#1a1a1a}.searchbar .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:#333;color:#fff;border:0;width:32px;height:32px;border-radius:50%;font-size:15px;display:none}.magbtn{margin-left:auto;background:#1a1a1a;color:#fff;border:1px solid #333;width:42px;height:42px;border-radius:50%;font-size:19px;flex:0 0 auto}header span{margin-left:0}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 #detail{position:fixed;inset:0;background:#000;z-index:20;overflow-y:auto;overflow-x:hidden;display:none;padding:0 16px calc(28px + env(safe-area-inset-bottom))}.detailbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;margin:0 -16px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:#000;border-bottom:1px solid #222}.backbtn{background:#fff;color:#000;border:0;border-radius:999px;padding:9px 18px;font-weight:700;font-size:15px;flex:0 0 auto}.detailbar b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#detail h1{font-size:21px;line-height:1.35;margin:16px 0 10px;overflow-wrap:anywhere}.meta{color:#aaa;font-size:13px;line-height:1.7;overflow-wrap:anywhere;margin:0 0 10px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}.chip{background:#1c1c1c;color:#ddd;border:1px solid #333;border-radius:999px;padding:4px 11px;font-size:12px;white-space:normal;overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.actions .btn,.actions .btn2{flex:0 1 auto;max-width:100%}
 #detail .stage{aspect-ratio:16/9;background:#111;border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 #detail iframe{width:100%;height:100%;border:0}.x{float:right}.note{color:#aaa;font-size:13px;line-height:1.6}.tag{background:#7a1226;border-radius:6px;padding:2px 7px;font-size:12px}.subbadge{position:absolute;left:6px;top:6px;z-index:3;background:#b8860b;color:#000;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}.subtag{background:#b8860b;color:#000;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;display:inline-block;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 </style></head><body>
 <div id="splash"><img src="icon.svg" alt=""><b>SolePlay</b></div>
-<header><img src="icon.svg" alt=""><b>SolePlay</b><span id="count"></span><span style="margin-left:8px;color:#666;font-size:11px">v2026.12.16-2</span></header>
+<header><img src="icon.svg" alt=""><b>SolePlay</b><span id="count" style="margin-left:auto"></span><button class="magbtn" aria-label="搜尋片名" onclick="goSearch()">🔍</button><span style="margin-left:8px;color:#666;font-size:11px">v2026.12.16-3</span></header>
 <main id="view"></main>
 <nav><button data-v="home" class="on">主頁</button><button data-v="search">搜尋</button><button data-v="cats">分類</button><button data-v="fav">我的收藏</button></nav>
 <section id="detail"></section>
@@ -49,10 +49,10 @@ function render(keep){
   +row('中國',V.filter(v=>v[3]==='中國'))+row('日本',V.filter(v=>v[3]==='日本'))+row('歐美',V.filter(v=>v[3]==='歐美'))
   +`<p class="note pad">公開免費／官方免費預覽為主；標明「要 subscribe」嘅片要訂閱／登入先睇到。播放跳去來源站。年齡／同意未核實，18+ 內容請自行判斷。地區由標題／語言推測。</p>`;
  }else if(view==='search'){
-  el.innerHTML=`<div class="pad"><h2 style="margin-left:0">搜尋</h2><input id="q" value="${keep&&saved?esc(saved.q||''):''}" placeholder="片名、創作者、分類…" oninput="doSearch()"><div id="res" style="margin-top:16px"></div></div>`;doSearch();
+  el.innerHTML=`<div class="pad"><h2 style="margin-left:0">搜尋</h2><div class="searchbar"><span class="mag">🔍</span><input id="q" value="${keep&&saved?esc(saved.q||''):''}" placeholder="片名、創作者、分類…" oninput="doSearch()"></div><div id="res" style="margin-top:16px"></div></div>`;doSearch();
  }else if(view==='cats'){
   let creators=['Gıdıklama - Tickle',...[...new Set(V.map(v=>v[2]).filter(Boolean))].filter(c=>c!=='Gıdıklama - Tickle').sort()];
-  el.innerHTML=`<div class="pad"><h2 style="margin-left:0">分類</h2><div class="filters">
+  el.innerHTML=`<div class="pad"><h2 style="margin-left:0">分類</h2><div class="searchbar"><span class="mag">🔍</span><input id="cat-q" value="${keep&&saved?esc(saved.catq||''):''}" placeholder="喺目前分類搜尋片名…" oninput="doFilter()"><button class="clr" id="cat-clr" aria-label="清除搜尋" onclick="clearCatQ()">✕</button></div><div class="filters">
   <select id="f-topic" onchange="doFilter()"><option value="">全部主題</option>${['Tickle','Tickling','Tickling Feet','Tickle Feet','Tickle Audition','Tickle Interview','Tickle Orgasm'].map(t=>`<option>${t}</option>`).join('')}<option value="__short">短片（3分鐘內）</option><option value="__sub">要 subscribe</option></select>
   <select id="f-region" onchange="doFilter()"><option value="">全部地區</option>${['歐美','日本','中國','其他','未分類'].map(t=>`<option>${t}</option>`).join('')}</select>
   <select id="f-creator" onchange="doFilter()" style="grid-column:1/-1"><option value="">全部創作者</option>${creators.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div id="res"></div></div>`;doFilter();
@@ -64,11 +64,14 @@ function render(keep){
 }
 function doSearch(){let q=($('#q').value||'').toLowerCase();let list=q?V.filter(v=>(v[1]+v[2]+v[3]+v[4].join(' ')+(v[14]==='subscription_required'?' 要 subscribe 訂閱 登入 Gıdıklama Gidiklma':'')).toLowerCase().includes(q)):V.slice(0,60);
  $('#res').innerHTML=`<p class="note">${list.length} 條</p><div class="grid">${list.slice(0,120).map(card).join('')}</div>`}
-function doFilter(){let t=$('#f-topic').value,r=$('#f-region').value,c=$('#f-creator').value;
- let list=V.filter(v=>(!t||(t==='__short'?isShort(v):t==='__sub'?v[14]==='subscription_required':v[4].includes(t)))&&(!r||v[3]===r)&&(!c||(c==='Gıdıklama - Tickle'?v[14]==='subscription_required':v[2]===c)));
- $('#res').innerHTML=`<p class="note">${list.length} 條</p><div class="grid">${list.slice(0,120).map(card).join('')}</div>`}
+function clearCatQ(){let i=$('#cat-q');if(i){i.value='';doFilter();i.focus()}}
+function goSearch(){if(detailId!==null){clearTimeout(timer);detailId=null;$('#detail').style.display='none';$('#detail').innerHTML=''}view='search';saved=null;render();let i=$('#q');if(i)i.focus()}
+function doFilter(){let t=$('#f-topic').value,r=$('#f-region').value,c=$('#f-creator').value,q=(($('#cat-q')||{}).value||'').trim().toLowerCase();
+ let clr=$('#cat-clr');if(clr)clr.style.display=q?'block':'none';
+ let list=V.filter(v=>(!t||(t==='__short'?isShort(v):t==='__sub'?v[14]==='subscription_required':v[4].includes(t)))&&(!r||v[3]===r)&&(!c||(c==='Gıdıklama - Tickle'?v[14]==='subscription_required':v[2]===c))&&(!q||(v[1]+' '+v[2]).toLowerCase().includes(q)));
+ $('#res').innerHTML=list.length?`<p class="note">${q?'搜尋「'+esc(q)+'」· ':''}${list.length} 條${list.length>120?'（顯示首 120 條）':''}</p><div class="grid">${list.slice(0,120).map(card).join('')}</div>`:`<p class="note" style="padding:28px 0;text-align:center">冇符合嘅影片。試下改片名關鍵字，或者清除搜尋／篩選。</p>`}
 let timer=null;
-function snapshot(){saved={view,scroll:window.scrollY,q:$('#q')?$('#q').value:'',topic:$('#f-topic')?$('#f-topic').value:'',region:$('#f-region')?$('#f-region').value:'',creator:$('#f-creator')?$('#f-creator').value:''}}
+function snapshot(){saved={view,scroll:window.scrollY,q:$('#q')?$('#q').value:'',topic:$('#f-topic')?$('#f-topic').value:'',region:$('#f-region')?$('#f-region').value:'',creator:$('#f-creator')?$('#f-creator').value:'',catq:$('#cat-q')?$('#cat-q').value:''}}
 function openDetail(id,opts){opts=opts||{};let v=V.find(x=>x[0]===id);if(!v)return;let d=$('#detail');
  if(detailId===null)snapshot();
  if(opts.push!==false&&detailId!==id)history.pushState({detail:id},'','#v'+id);
@@ -88,7 +91,7 @@ function openDetail(id,opts){opts=opts||{};let v=V.find(x=>x[0]===id);if(!v)retu
 }
 function closeDetail(){clearTimeout(timer);detailId=null;let d=$('#detail');d.style.display='none';d.innerHTML='';
  if(saved){view=saved.view;render(true);
-  if(view==='cats'&&$('#f-topic')){$('#f-topic').value=saved.topic;$('#f-region').value=saved.region;$('#f-creator').value=saved.creator;doFilter()}
+  if(view==='cats'&&$('#f-topic')){$('#f-topic').value=saved.topic;$('#f-region').value=saved.region;$('#f-creator').value=saved.creator;if($('#cat-q'))$('#cat-q').value=saved.catq||'';doFilter()}
   requestAnimationFrame(()=>window.scrollTo(0,saved.scroll))}}
 function goBack(){if(history.state&&history.state.detail)history.back();else closeDetail()}
 window.addEventListener('popstate',e=>{if(e.state&&e.state.detail){if(detailId!==e.state.detail)openDetail(e.state.detail,{push:false})}else if(detailId!==null)closeDetail()});
