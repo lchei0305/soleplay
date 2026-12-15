@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SolePlay</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SolePlay</title>
 <meta name="theme-color" content="#000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SolePlay">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.svg">
 <style>
@@ -25,7 +25,7 @@ input,select{width:100%;max-width:100%;min-width:0;background:#161616;color:#fff
 #detail iframe{width:100%;height:100%;border:0}.x{float:right}.note{color:#aaa;font-size:13px;line-height:1.6}.tag{background:#7a1226;border-radius:6px;padding:2px 7px;font-size:12px}.subbadge{position:absolute;left:6px;top:6px;z-index:3;background:#b8860b;color:#000;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}.subtag{background:#b8860b;color:#000;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;display:inline-block;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 </style></head><body>
 <div id="splash"><img src="icon.svg" alt=""><b>SolePlay</b></div>
-<header><img src="icon.svg" alt=""><b>SolePlay</b><span id="count"></span></header>
+<header><img src="icon.svg" alt=""><b>SolePlay</b><span id="count"></span><span style="margin-left:8px;color:#666;font-size:11px">v2026.12.16-1</span></header>
 <main id="view"></main>
 <nav><button data-v="home" class="on">主頁</button><button data-v="search">搜尋</button><button data-v="cats">分類</button><button data-v="fav">我的收藏</button></nav>
 <section id="detail"></section>
@@ -96,5 +96,5 @@ function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);localStorage.se
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(detailId!==null){clearTimeout(timer);detailId=null;$('#detail').style.display='none';$('#detail').innerHTML='';history.replaceState(null,'',' ')}view=b.dataset.v;saved=null;render()});
 let splash=$('#splash');let hide=()=>{splash.style.opacity='0';setTimeout(()=>splash.remove(),500)};
 splash.onclick=hide;setTimeout(hide,matchMedia('(prefers-reduced-motion: reduce)').matches?650:2300);
-fetch('data.json').then(r=>r.json()).then(d=>{V=d;$('#count').textContent=V.length.toLocaleString()+' 條';render()});
+fetch('data.json?v=2026.12.16-1',{cache:'no-store'}).then(r=>r.json()).then(d=>{V=d;$('#count').textContent=V.length.toLocaleString()+' 條';render()});
 </script></body></html>
